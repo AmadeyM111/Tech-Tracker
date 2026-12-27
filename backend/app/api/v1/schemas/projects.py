@@ -108,3 +108,25 @@ class ProjectMember(BaseModel):
     role: Role | None
     is_blocked: bool
     is_owner: bool
+
+
+class InviteStatusOut(BaseModel):
+    """Статус ссылки без открытого токена (спека 039 FR-2)."""
+
+    active: bool
+    expires_at: datetime | None = None
+
+
+class InviteCreatedOut(BaseModel):
+    """Ответ на создание или замену: открытый токен один раз."""
+
+    token: str
+    expires_at: datetime
+
+
+class InvitePreviewOut(BaseModel):
+    """Публичный просмотр действующей ссылки (спека 039 FR-3)."""
+
+    project_id: UUID
+    project_name: str
+    expires_at: datetime

@@ -6,9 +6,10 @@
 
 from __future__ import annotations
 
+from datetime import datetime
 from uuid import UUID
 
-from sqlalchemy import CheckConstraint, ForeignKey, String, Text, Uuid
+from sqlalchemy import CheckConstraint, DateTime, ForeignKey, LargeBinary, String, Text, Uuid
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.core.models import (
@@ -53,3 +54,19 @@ class ProjectMember(TimestampMixin, WorkspaceMixin, AuthoredMixin, Base):
         primary_key=True,
         index=True,
     )
+
+
+class ProjectInvite(TimestampMixin, WorkspaceMixin, AuthoredMixin, Base):
+    """Действующая или отозванная ссылка-приглашение; PK — проект (спека 039)."""
+
+    __tablename__ = "project_invite"
+    __table_args__ = (CheckConstraint("octet_length(token_hash) = 32", name="token_hash_length"),)
+
+    project_id: Mapped[UUID] = mapped_column(
+        Uuid,
+        ForeignKey("project.id", ondelete="CASCADE", deferrable=True, initially="IMMEDIATE"),
+        primary_key=True,
+    )
+    token_hash: Mapped[bytes] = mapped_column(LargeBinary, nullable=False, unique=True)
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+    revoked_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)

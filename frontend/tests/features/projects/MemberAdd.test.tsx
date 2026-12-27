@@ -28,6 +28,7 @@ function setup(add: (r: Request) => Response | Promise<Response>) {
     [`GET /api/v1/projects/${PID}/members`]: () => j(200, page([member])),
     [`GET /api/v1/projects/${PID}/tasks`]: () => j(200, page([])),
     [`GET /api/v1/projects/${PID}/board`]: () => j(200, { project: { id: PID, name: "Личный" }, columns: [] }),
+    [`GET /api/v1/projects/${PID}/invite`]: () => j(200, { active: false, expires_at: null }),
     [ADD]: add,
   });
 }

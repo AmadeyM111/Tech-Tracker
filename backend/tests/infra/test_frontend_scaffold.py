@@ -265,6 +265,8 @@ def test_t21_src_files_only_expected() -> None:
         "features/auth/brand/login-with-yandex-8-1.svg",
         "features/tokens/CloudClients.tsx",
         "features/projects/MemberAdd.tsx", "features/projects/members.css",
+        "features/projects/InviteLink.tsx", "features/projects/InvitePage.tsx",
+        "features/projects/inviteStorage.ts",
         "features/tokens/AgentConnect.tsx", "features/tokens/agent-connect.css",
         "features/tasks/tasks.css",  # P2: карточки «Мои задачи» на 360 px
         "features/admin/password.ts", "features/admin/EmailDialog.tsx",

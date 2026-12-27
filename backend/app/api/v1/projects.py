@@ -22,6 +22,8 @@ from app.api.v1.schemas.activity import (
     ActivityItem,
 )
 from app.api.v1.schemas.projects import (
+    InviteCreatedOut,
+    InviteStatusOut,
     MemberAdd,
     OwnerChange,
     ProjectCreate,
@@ -34,7 +36,7 @@ from app.core.db import DbSession
 from app.core.pagination import Page, PageParams
 from app.domain.access.roles import Actor, Capability
 from app.domain.activity import service as activity
-from app.domain.projects import members, queries, service
+from app.domain.projects import invites, members, queries, service
 
 router = APIRouter(
     prefix="/projects",
@@ -211,4 +213,42 @@ async def remove_member(
 ) -> Response:
     """Исключает участника или даёт выйти самому; владельца исключить нельзя (FR-15a)."""
     await members.remove_member(db, actor, project_id, user_id)
+    return Response(status_code=204)
+
+
+@router.get(
+    "/{project_id}/invite",
+    response_model=InviteStatusOut,
+    responses=error_responses(404, 422),
+)
+async def get_project_invite(
+    project_id: UUID, db: DbSession, actor: CurrentActor
+) -> InviteStatusOut:
+    """Статус ссылки-приглашения; открытый токен не возвращается (спека 039 FR-2)."""
+    status = await invites.get_status(db, actor, project_id)
+    return InviteStatusOut(active=status.active, expires_at=status.expires_at)
+
+
+@router.post(
+    "/{project_id}/invite",
+    response_model=InviteCreatedOut,
+    responses=error_responses(404, 422),
+)
+async def create_project_invite(
+    project_id: UUID, db: DbSession, actor: CurrentActor
+) -> InviteCreatedOut:
+    """Создаёт или заменяет ссылку; открытый токен — только в этом ответе."""
+    created = await invites.create_invite(db, actor, project_id)
+    return InviteCreatedOut(token=created.token, expires_at=created.expires_at)
+
+
+@router.delete(
+    "/{project_id}/invite",
+    status_code=204,
+    response_class=Response,
+    responses=error_responses(404, 422),
+)
+async def delete_project_invite(project_id: UUID, db: DbSession, actor: CurrentActor) -> Response:
+    """Отключает ссылку; повтор и отсутствие ссылки — 204 (спека 039 FR-2)."""
+    await invites.revoke_invite(db, actor, project_id)
     return Response(status_code=204)

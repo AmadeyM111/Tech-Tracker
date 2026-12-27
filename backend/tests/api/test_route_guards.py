@@ -53,6 +53,7 @@ PUBLIC: frozenset[tuple[str, str]] = frozenset(
         ("GET", "/api/v1/auth/external/providers"),
         ("GET", "/api/v1/auth/external/{provider}/start"),
         ("GET", "/api/v1/auth/external/{provider}/callback"),
+        ("GET", "/api/v1/invites/{token}"),  # 039: превью ссылки без сессии
     }
 )
 SOME_ID = "6f9619ff-8b86-4d11-b42d-00c04fc964ff"

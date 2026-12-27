@@ -1,3 +1,23 @@
+.invite-link {
+  max-width: 36rem;
+  margin: 8px 0 16px;
+}
+.invite-link h3 {
+  margin: 0 0 8px;
+}
+.invite-url {
+  width: 100%;
+  min-height: 44px;
+}
+.invite-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
+.invite-actions button {
+  min-height: 44px;
+}
 .member-add {
   max-width: 28rem;
   margin: 8px 0 16px;

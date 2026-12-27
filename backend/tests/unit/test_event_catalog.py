@@ -61,6 +61,8 @@ EXPECTED: dict[str, tuple[str, str | None, bool, frozenset[str], frozenset[str]]
     "project.unarchived": ("project", "project", True, F({"status"}), F()),
     "member.added": ("user", "project", False, F(), F()),
     "member.removed": ("user", "project", False, F(), F()),
+    "invite.created": ("project", None, True, F(), F()),
+    "invite.revoked": ("project", None, True, F(), F()),
     "task.created": ("task", "project", False, F(), F()),
     "task.deleted": ("task", "project", False, F(), F()),
     "task.restored": ("task", "project", False, F(), F()),
@@ -188,13 +190,15 @@ def test_t30_in_audit_matches_plan() -> None:
         "project.ownership_transferred",
         "project.archived",
         "project.unarchived",
+        "invite.created",
+        "invite.revoked",
     }
     assert audited == expected
 
 
 def test_t30_project_feed_actions_are_exactly_the_r11_non_user_set() -> None:
     feed_project: Any = {a.value for a, s in EVENT_CATALOG.items() if s.feed == "project"}
-    assert feed_project == set(EXPECTED)
+    assert feed_project == {action for action, spec in EXPECTED.items() if spec[1] == "project"}
     assert all(s.feed is None for a, s in EVENT_CATALOG.items() if a.value in USER_ACTIONS)
 
 
