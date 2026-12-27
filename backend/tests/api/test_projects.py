@@ -870,6 +870,9 @@ EXPECTED_OPERATIONS: set[tuple[str, str]] = {
     ("POST", "/api/v1/projects/{project_id}/tasks"),
     ("GET", "/api/v1/projects/{project_id}/board"),  # T78
     ("GET", "/api/v1/projects/{project_id}/activity"),  # T104: лента проекта (ADR-0015)
+    ("GET", "/api/v1/projects/{project_id}/invite"),  # 039
+    ("POST", "/api/v1/projects/{project_id}/invite"),
+    ("DELETE", "/api/v1/projects/{project_id}/invite"),
 }
 
 
