@@ -221,6 +221,23 @@
 Индексы: `ix_project_member_user_id` на `(user_id)`; `ix_project_member_workspace_id` на
 `(workspace_id)`.
 
+### project_invite
+
+Одна ссылка-приглашение на проект (спека 039). Открытый токен не хранится.
+
+| Столбец | Тип | NULL | Описание |
+|---|---|---|---|
+| `project_id` | uuid | нет | первичный ключ `pk_project_invite`; FK → `project.id`, `CASCADE` |
+| `token_hash` | bytea | нет | SHA-256 токена, 32 байта; UNIQUE; `CHECK` `octet_length = 32` |
+| `expires_at` | timestamptz | нет | конец срока (7 суток с создания или замены) |
+| `revoked_at` | timestamptz | да | момент отключения; `NULL` — не отозвана |
+| `workspace_id` | uuid | нет | FK → `workspace.id` |
+| `created_by` | uuid | да | кто выпустил; FK → `app_user.id`, `RESTRICT` |
+| `created_at` | timestamptz | нет | момент выпуска или замены |
+| `updated_at` | timestamptz | нет | момент последнего изменения |
+
+Индексы: `uq_project_invite_token_hash`; `ix_project_invite_workspace_id` на `(workspace_id)`.
+
 ### task
 
 Задача и подзадача (подзадача — строка с `parent_id`).
@@ -661,6 +678,8 @@ Access (1 час) и refresh (90 суток, ротация) токены гра
 | `0018` | MCP read-only: `api_token.read_only boolean NOT NULL` (спека 032); откат удаляет столбец |
 | `0021` | `knowledge_record` (спека 037, CD-08/09): слои space/project, типы decision/reason/agreement; `down_revision` 0018; откат удаляет таблицу |
 | `0019` | DoD, блокер, evidence и `task.mode`: колонки `task.blocked*` / `human_close_only` / `mode`, таблица `task_dod_criterion` с `kind`/`evidence_*` (спеки 033+036); `down_revision` 0021 |
+| `0020` | внешние сообщения MCP inbox `external_message` (спека 034); `down_revision` 0019 |
+| `0022` | ссылка-приглашение `project_invite` (спека 039); `down_revision` 0020; откат удаляет таблицу |
 | `0020` | inbox MCP: таблица `external_message` (спека 034); `down_revision` `0019`; откат удаляет таблицу |
 
 Применённые миграции не правятся; любое изменение модели — новая миграция. Проверка соответствия

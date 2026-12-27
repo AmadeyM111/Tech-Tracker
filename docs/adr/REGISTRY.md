@@ -27,7 +27,8 @@
 | 0031 | Атрибуция агента по `client_name` без `is_agent` (спека 022 CD-05, 035 CD-06) | `docs/adr/0031-agent-attribution-client-name.md` | предложено |
 | 0032 | Evidence, mode и classify_task (спека 036, CD-07+CD-10+CD-11) | `docs/adr/0032-evidence-and-classify.md` | предложено |
 | 0033 | Слои знаний `knowledge_record` (спека 037, CD-08+CD-09) | `docs/adr/0033-knowledge-records.md` | предложено |
-| 0034+ | ADR — с 0034 | — | свободно |
+| 0034 | Ссылка-приглашение в проект (спека 039) | `docs/adr/0034-project-invite.md` | предложено |
+| 0035+ | ADR — с 0035 | — | свободно |
 
 ## Спеки
 | № | Тема | Где |
@@ -60,6 +61,7 @@
 | 036 | evidence, `task.mode`, `classify_task`, `dod_required` (CD-07+CD-10+CD-11) | `specs/036-evidence-and-classify/` |
 | 037 | слои знаний `knowledge_record` (CD-08+CD-09) | `specs/037-knowledge-records/` |
 | 038 | классификатор `routine` vs `research`, MCP `classify_task` (CD-10); ADR нет, колонка `task.mode` — спека 036 | `specs/038-classify-task/` |
+| 039 | ссылка-приглашение в проект | `specs/039-project-invite/` (ветка `feat/039-project-invite`) |
 
 ## Миграции alembic
 | № | Тема | Где |
@@ -76,3 +78,4 @@
 | 0019 | DoD, блокер, evidence, `task.mode` (спеки 033+036) | main; `down_revision` = 0021 |
 | 0020 | `external_message` (спека 034, CD-02+CD-04) | `feat/cd-02-04-mcp-inbox`; `down_revision` = 0019 |
 | 0021 | `knowledge_record` (спека 037, CD-08+CD-09) | main; `down_revision` = 0018 |
+| 0022 | `project_invite` (спека 039) | `feat/039-project-invite`; `down_revision` = 0020 |

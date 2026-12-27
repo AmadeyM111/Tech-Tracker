@@ -12,6 +12,7 @@ from app.api.v1 import (
     comments,
     external_login,
     health,
+    invites,
     legal,
     me,
     me_oauth,
@@ -47,6 +48,7 @@ router.include_router(audit.router)
 router.include_router(unassigned_accounts.router)
 router.include_router(users.router)
 router.include_router(projects.router)
+router.include_router(invites.router)
 router.include_router(tasks.router)
 router.include_router(boards.router)
 router.include_router(comments.router)

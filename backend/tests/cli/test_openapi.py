@@ -302,6 +302,7 @@ def test_d33_error_responses_declared(spec: dict[str, Any]) -> None:
         ("GET", "/api/v1/auth/external/{provider}/callback"),  # 029: возврат от провайдера
         ("GET", "/api/v1/legal"),  # 021: публичные тексты
         ("GET", "/api/v1/legal/{kind}"),  # 021
+        ("GET", "/api/v1/invites/{token}"),  # 039: превью ссылки-приглашения
     }
     for method, path, op in _operations(spec):
         responses = op["responses"]

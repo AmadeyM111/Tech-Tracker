@@ -52,6 +52,8 @@ class EventAction(StrEnum):
     PROJECT_UNARCHIVED = "project.unarchived"
     MEMBER_ADDED = "member.added"
     MEMBER_REMOVED = "member.removed"
+    INVITE_CREATED = "invite.created"
+    INVITE_REVOKED = "invite.revoked"
     TASK_CREATED = "task.created"
     TASK_DELETED = "task.deleted"
     TASK_RESTORED = "task.restored"
@@ -131,6 +133,12 @@ EVENT_CATALOG: Final[Mapping[EventAction, EventSpec]] = {
     ),
     EventAction.MEMBER_ADDED: _feed(EntityType.USER),
     EventAction.MEMBER_REMOVED: _feed(EntityType.USER),
+    EventAction.INVITE_CREATED: EventSpec(
+        entity_type=EntityType.PROJECT, audit=True, feed=None, deal_history=False
+    ),
+    EventAction.INVITE_REVOKED: EventSpec(
+        entity_type=EntityType.PROJECT, audit=True, feed=None, deal_history=False
+    ),
     EventAction.TASK_CREATED: _feed(EntityType.TASK),
     EventAction.TASK_DELETED: _feed(EntityType.TASK),
     EventAction.TASK_RESTORED: _feed(EntityType.TASK),
