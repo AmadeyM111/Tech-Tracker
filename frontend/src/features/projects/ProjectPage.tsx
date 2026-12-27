@@ -21,6 +21,7 @@ import {
 import { BoardView } from "../boards/BoardView";
 import { ProjectTaskList } from "../tasks/TaskList";
 import { ActivityFeed } from "./ActivityFeed";
+import { InviteLink } from "./InviteLink";
 import { MemberAdd } from "./MemberAdd";
 import { ProjectFields } from "./ProjectsPage";
 import "./members.css";
@@ -391,6 +392,7 @@ function ProjectCard({
         ) : null}
         {tab === "members" ? (
           <>
+            {permissions.manage_members ? <InviteLink projectId={project.id} /> : null}
             {permissions.manage_members && currentRole === "user" ? (
               <MemberAdd projectId={project.id} onAdded={reload} />
             ) : null}

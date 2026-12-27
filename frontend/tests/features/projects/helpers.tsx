@@ -183,6 +183,7 @@ export const ADD = `POST /api/v1/projects/${PID}/members`;
 export const REMOVE = (uid: string) => `DELETE /api/v1/projects/${PID}/members/${uid}`;
 export const USERS = "GET /api/v1/users";
 export const BOARD_GET = `GET /api/v1/projects/${PID}/board`;
+export const INVITE_GET = `GET /api/v1/projects/${PID}/invite`;
 
 /** Пустая доска из 4 колонок (вкладка «Доска» открыта по умолчанию, T86). */
 export function emptyBoard() {
@@ -203,6 +204,7 @@ export function projectRoutes(
     [ONE]: () => j(200, detail(opts.detail)),
     [MEMBERS]: () => j(200, page(opts.members ?? [M_OWNER, M_ME, M_PETROV, M_SIDOROV])),
     [BOARD_GET]: () => j(200, emptyBoard()),
+    [INVITE_GET]: () => j(200, { active: false, expires_at: null }),
     ...over,
   };
 }

@@ -158,3 +158,43 @@ export async function listActivity(
   if (data === undefined) throw invalidBody(200);
   return data;
 }
+
+export type InviteStatus = components["schemas"]["InviteStatusOut"];
+export type InviteCreated = components["schemas"]["InviteCreatedOut"];
+export type InvitePreview = components["schemas"]["InvitePreviewOut"];
+
+export async function getProjectInvite(id: string): Promise<InviteStatus> {
+  const { data } = await getAppClient().GET("/api/v1/projects/{project_id}/invite", {
+    params: { path: { project_id: id } },
+  });
+  if (data === undefined) throw invalidBody(200);
+  return data;
+}
+
+export async function createProjectInvite(id: string): Promise<InviteCreated> {
+  const { data } = await getAppClient().POST("/api/v1/projects/{project_id}/invite", {
+    params: { path: { project_id: id } },
+  });
+  if (data === undefined) throw invalidBody(200);
+  return data;
+}
+
+export async function revokeProjectInvite(id: string): Promise<void> {
+  await getAppClient().DELETE("/api/v1/projects/{project_id}/invite", {
+    params: { path: { project_id: id } },
+  });
+}
+
+export async function previewInvite(token: string): Promise<InvitePreview> {
+  const { data } = await getAppClient().GET("/api/v1/invites/{token}", {
+    params: { path: { token } },
+  });
+  if (data === undefined) throw invalidBody(200);
+  return data;
+}
+
+export async function acceptInvite(token: string): Promise<void> {
+  await getAppClient().POST("/api/v1/invites/{token}/accept", {
+    params: { path: { token } },
+  });
+}

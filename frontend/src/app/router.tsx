@@ -25,6 +25,8 @@ import { SummaryPage } from "../features/overview/SummaryPage";
 import { NotificationsMenuItem } from "../features/notifications/Badge";
 import { NotificationsPage } from "../features/notifications/NotificationsPage";
 import { TaskPage } from "../features/tasks/TaskPage";
+import { InvitePage } from "../features/projects/InvitePage";
+import { invitePath, readInviteToken } from "../features/projects/inviteStorage";
 import { ProjectPage } from "../features/projects/ProjectPage";
 import { ProjectsPage } from "../features/projects/ProjectsPage";
 import { focusHeadingState, me, type MeResponse } from "../features/auth/session";
@@ -80,6 +82,15 @@ export function startPath(profile: Pick<MeResponse, "must_change_password" | "ca
   if (has("manage_accounts")) return "/admin/users";
   if (has("view_audit")) return "/admin/audit";
   return "/admin/users";
+}
+
+/** After login: back to a pending project invite when the role can join projects. */
+function resumePath(profile: MeResponse): string {
+  if (profile.capabilities.includes("business_access")) {
+    const token = readInviteToken();
+    if (token !== null) return invitePath(token);
+  }
+  return startPath(profile);
 }
 
 // Inside the App shell the <main> already exists, so a plain wrapper is used.
@@ -274,7 +285,7 @@ function StartRedirect({ insideMain }: { insideMain: boolean }) {
   const { state } = useLocation();
   return (
     <SessionGate insideMain={insideMain}>
-      {(profile) => <Navigate to={startPath(profile)} replace state={focusHeadingState(state)} />}
+      {(profile) => <Navigate to={resumePath(profile)} replace state={focusHeadingState(state)} />}
     </SessionGate>
   );
 }
@@ -369,7 +380,7 @@ function ForcedPasswordChange() {
     return <Navigate to={redirectFor(error) ?? "/"} replace state={focusHeadingState(state)} />;
   }
   if (!session.data.must_change_password) {
-    return <Navigate to={startPath(session.data)} replace state={focusHeadingState(state)} />;
+    return <Navigate to={resumePath(session.data)} replace state={focusHeadingState(state)} />;
   }
   return <PasswordModal />;
 }
@@ -400,14 +411,14 @@ function PdnConsentScreen() {
     }
     return <Navigate to={redirectFor(error) ?? "/"} replace state={focusHeadingState(state)} />;
   }
-  return <Navigate to={startPath(session.data)} replace state={focusHeadingState(state)} />;
+  return <Navigate to={resumePath(session.data)} replace state={focusHeadingState(state)} />;
 }
 
 function GuestOnly({ children }: { children: ReactNode }) {
   const session = useSession();
   const { state } = useLocation();
   if (session.data !== undefined) {
-    return <Navigate to={startPath(session.data)} replace state={focusHeadingState(state)} />;
+    return <Navigate to={resumePath(session.data)} replace state={focusHeadingState(state)} />;
   }
   return <>{children}</>;
 }
@@ -432,7 +443,12 @@ function useClientHandlers(): void {
         onUnauthenticated: () => {
           // On the login and register pages there is no session data to drop and nothing to leave (RG-14).
           // The consent page handles the missing session itself: it sends the user to /login and back.
-          if (["/login", "/register", "/oauth/authorize"].includes(pathRef.current)) return;
+          if (
+            ["/login", "/register", "/oauth/authorize"].includes(pathRef.current) ||
+            pathRef.current.startsWith("/invite/")
+          ) {
+            return;
+          }
           queryClient.clear();
           navigate("/login", { replace: true, state: focusHeadingState(stateRef.current) });
         },
@@ -503,6 +519,7 @@ export function AppRoutes({ insideMain = false }: { insideMain?: boolean }) {
       <Route path="/pdn-consent" element={<PdnConsentScreen />} />
       <Route path="/password-reset" element={<PasswordResetRequestPage />} />
       <Route path="/password-reset/confirm" element={<PasswordResetConfirmPage />} />
+      <Route path="/invite/:token" element={<InvitePage />} />
       <Route path="/" element={<StartRedirect insideMain={insideMain} />} />
       <Route
         path="/admin/users"
