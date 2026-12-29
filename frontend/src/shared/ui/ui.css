@@ -946,14 +946,6 @@ li[data-task-id] [data-field]:not([data-field="title"]) {
     flex-shrink: 0;
   }
 
-  .ui-task-doc {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .ui-task-side {
-    order: -1;
-  }
-
   h1,
   .ui-task-body,
   li[data-task-id] [data-field="title"] a {
@@ -1012,57 +1004,177 @@ li[data-task-id] [data-field]:not([data-field="title"]) {
   margin-top: 8px;
 }
 
-.ui-task-doc {
+.ui-task-page {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 22rem;
-  gap: 24px;
+  grid-template-columns: minmax(0, 1fr) minmax(18rem, 22rem);
+  column-gap: 28px;
+  row-gap: 8px;
   align-items: start;
 }
 
-.ui-task-doc > * {
+.ui-task-doc {
+  display: contents;
+}
+
+.ui-task-main,
+.ui-task-rest,
+.ui-task-side {
   min-width: 0;
+}
+
+.ui-task-main {
+  grid-column: 1;
+  grid-row: 1;
+}
+
+.ui-task-rest {
+  grid-column: 1;
+  grid-row: 2;
+}
+
+.ui-task-page > .ui-overlay {
+  grid-column: 1 / -1;
+}
+
+.ui-task-main > h1 {
+  margin: 0 0 1.25rem;
 }
 
 .ui-task-body {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
   margin: 0 0 16px;
   overflow-wrap: anywhere;
+}
+
+.ui-task-body [data-field="description"] {
   white-space: pre-wrap;
 }
 
+.ui-task-body textarea[name="description"] {
+  display: block;
+  width: 100%;
+  min-height: 10rem;
+  line-height: 1.5;
+}
+
+.ui-task-save {
+  margin-top: 4px;
+}
+
 .ui-task-side {
+  grid-column: 2;
+  grid-row: 1 / span 8;
+  position: sticky;
+  top: 1rem;
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius);
-  padding: 12px 16px 16px;
-  min-width: 0;
+  padding: 16px 18px 20px;
 }
 
 .ui-task-side .ui-props {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  align-items: stretch;
+  gap: 16px;
   margin: 0;
+  width: 100%;
 }
 
 .ui-task-side .ui-props dt {
-  margin: 0;
+  width: 100%;
+  margin: 0 0 6px;
   padding: 0;
   font-size: 0.9375rem;
 }
 
 .ui-task-side .ui-props dd {
+  width: 100%;
   margin: 0;
   min-width: 0;
 }
 
 .ui-task-side .ui-props dd input:not([type="checkbox"]):not([type="radio"]),
 .ui-task-side .ui-props dd select,
-.ui-task-side .ui-props dd textarea {
+.ui-task-side .ui-props dd textarea,
+.ui-task-side .ui-props dd .ui-field,
+.ui-task-side .ui-props dd .ui-field input {
+  display: block;
   width: 100%;
   max-width: none;
   min-width: 0;
   min-height: 44px;
+  box-sizing: border-box;
   border-color: var(--text-muted);
+}
+
+.ui-task-side [data-form="set-blocker"] {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8px;
+}
+
+.ui-task-side [data-form="set-blocker"] button {
+  align-self: flex-start;
+}
+
+.ui-task-page [data-section] {
+  padding: 16px 18px 18px;
+  margin: 0 0 16px;
+}
+
+.ui-task-page [data-section] h2 {
+  margin: 0 0 12px;
+}
+
+.ui-task-page [data-section] > p {
+  margin: 0 0 10px;
+}
+
+.ui-task-page [data-form="create-subtask"] {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 12px;
+}
+
+.ui-task-page [data-form="create-subtask"] .ui-field {
+  margin-bottom: 0;
+}
+
+.ui-task-page [data-form="create-subtask"] input {
+  width: 100%;
+  min-height: 44px;
+}
+
+.ui-task-page [data-form="create-subtask"] button {
+  align-self: flex-start;
+  min-height: 44px;
+}
+
+@media (max-width: 719px) {
+  .ui-task-page {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .ui-task-side {
+    grid-column: 1;
+    grid-row: 1;
+    position: static;
+  }
+
+  .ui-task-main {
+    grid-column: 1;
+    grid-row: 2;
+  }
+
+  .ui-task-rest {
+    grid-column: 1;
+    grid-row: 3;
+  }
 }
 
 [data-section="comments"] ul {
