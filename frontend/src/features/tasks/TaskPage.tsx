@@ -521,7 +521,7 @@ function TaskCard({ task, pollError }: { task: TaskDetail; pollError: string | n
 
   const rest = (
     <>
-      <section data-slot="dod" className="task-dod">
+      <section data-slot="dod" data-section="dod" className="task-dod">
         <h2>{t("tasks.dod_title")}</h2>
         <p data-field="task-mode">
           {t("tasks.mode_label")}: {task.mode === "research" ? t("tasks.mode_research") : t("tasks.mode_routine")}
@@ -574,23 +574,27 @@ function TaskCard({ task, pollError }: { task: TaskDetail; pollError: string | n
           ))}
         </ul>
         {permissions.edit ? (
-          <form data-form="add-dod" onSubmit={onAddDod}>
-            <label htmlFor={field("dod-body")}>{t("tasks.dod_body")}</label>
-            <input
-              id={field("dod-body")}
-              name="dod_body"
-              value={dodBody}
-              onChange={(e) => setDodBody(e.target.value)}
-            />
-            <label htmlFor={field("dod-kind")}>{t("tasks.dod_kind")}</label>
-            <select
-              id={field("dod-kind")}
-              value={dodKind}
-              onChange={(e) => setDodKind(e.target.value as "checklist" | "evidence")}
-            >
-              <option value="checklist">{t("tasks.dod_kind_checklist")}</option>
-              <option value="evidence">{t("tasks.dod_kind_evidence")}</option>
-            </select>
+          <form data-form="add-dod" className="task-dod-add" onSubmit={onAddDod}>
+            <div className="ui-field">
+              <label htmlFor={field("dod-body")}>{t("tasks.dod_body")}</label>
+              <input
+                id={field("dod-body")}
+                name="dod_body"
+                value={dodBody}
+                onChange={(e) => setDodBody(e.target.value)}
+              />
+            </div>
+            <div className="ui-field">
+              <label htmlFor={field("dod-kind")}>{t("tasks.dod_kind")}</label>
+              <select
+                id={field("dod-kind")}
+                value={dodKind}
+                onChange={(e) => setDodKind(e.target.value as "checklist" | "evidence")}
+              >
+                <option value="checklist">{t("tasks.dod_kind_checklist")}</option>
+                <option value="evidence">{t("tasks.dod_kind_evidence")}</option>
+              </select>
+            </div>
             <button type="submit" disabled={pending}>
               {t("tasks.dod_add")}
             </button>
@@ -621,7 +625,7 @@ function TaskCard({ task, pollError }: { task: TaskDetail; pollError: string | n
   );
 
   return (
-    <section className="ui-wide">
+    <section className="ui-wide ui-task-page">
       {permissions.edit ? (
         <form
           data-form="edit-task"
@@ -633,7 +637,9 @@ function TaskCard({ task, pollError }: { task: TaskDetail; pollError: string | n
           <div className="ui-task-main">
             {titleAndAlert}
             {description}
-            <button type="submit">{t("tasks.save")}</button>
+            <button type="submit" className="ui-task-save">
+              {t("tasks.save")}
+            </button>
           </div>
           <aside className="ui-task-side">{propsDl}</aside>
         </form>
@@ -646,7 +652,7 @@ function TaskCard({ task, pollError }: { task: TaskDetail; pollError: string | n
           <aside className="ui-task-side">{propsDl}</aside>
         </div>
       )}
-      {rest}
+      <div className="ui-task-rest">{rest}</div>
 
       {confirmation === null ? null : (
         <ConfirmDialog
