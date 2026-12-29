@@ -72,6 +72,8 @@ describe("Attachments", () => {
     const { fileInput } = mount();
     await screen.findByText("Вложений: 0 из 20");
     expect(screen.getByRole("button", { name: "Выбрать файл" })).toBeTruthy();
+    expect(fileInput().getAttribute("accept")).toContain(".md");
+    expect(screen.getByText(/MD/)).toBeTruthy();
     const file = new File(["%PDF-1.4"], "отчёт.pdf", { type: "application/pdf" });
     fireEvent.change(fileInput(), { target: { files: [file] } });
     await waitFor(() => expect(f.count(UPLOAD)).toBe(1));

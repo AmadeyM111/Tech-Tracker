@@ -16,7 +16,7 @@ import "./attachments.css";
 const MAX_BYTES = 10 * 1024 * 1024;
 /** Server default ATTACHMENTS_PER_TASK (FR-3). */
 export const LIMIT = 20;
-const ACCEPT = ".pdf,.docx,.xlsx,.pptx,.txt,.csv,.png,.jpg,.jpeg,.gif,.webp";
+const ACCEPT = ".pdf,.docx,.xlsx,.pptx,.txt,.csv,.md,.png,.jpg,.jpeg,.gif,.webp";
 const WHEN = new Intl.DateTimeFormat("ru-RU", {
   timeZone: "Europe/Moscow",
   day: "2-digit",

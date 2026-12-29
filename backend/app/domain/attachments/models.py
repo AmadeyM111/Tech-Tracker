@@ -30,7 +30,7 @@ class Attachment(UUIDPkMixin, TimestampMixin, WorkspaceMixin, AuthoredMixin, Sof
         CheckConstraint("sha256 ~ '^[0-9a-f]{64}$'", name="sha256_hex"),
         CheckConstraint("storage_key ~ '^[0-9a-f]{32}$'", name="storage_key_hex"),
         CheckConstraint(
-            "kind IN ('pdf','docx','xlsx','pptx','txt','csv','png','jpeg','gif','webp')",
+            "kind IN ('pdf','docx','xlsx','pptx','txt','csv','png','jpeg','gif','webp','md')",
             name="kind_valid",
         ),
     )

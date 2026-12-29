@@ -433,7 +433,7 @@ export const ru = {
   "attachments.delete": "Удалить",
   "attachments.counter": "Вложений: {n} из {max}",
   "attachments.drop": "Выберите файл или перетащите его сюда",
-  "attachments.hint": "PDF, DOCX, XLSX, PPTX, TXT, CSV, PNG, JPEG, GIF, WebP · до 10 МБ",
+  "attachments.hint": "PDF, DOCX, XLSX, PPTX, TXT, CSV, MD, PNG, JPEG, GIF, WebP · до 10 МБ",
   "attachments.pick": "Выбрать файл",
   "attachments.uploading": "Загрузка: {name}",
   "attachments.err_type": "Этот тип файла не принимается: макросы, скрипты, исполняемые файлы, SVG и HTML загрузить нельзя. Выберите другой файл.",

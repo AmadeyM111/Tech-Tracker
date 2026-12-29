@@ -1,4 +1,4 @@
-"""Определение типа вложения по расширению И содержимому (spec 011 FR-4; plan PA-2, PA-7).
+"""Определение типа вложения по расширению И содержимому (spec 011 FR-4, spec 040; plan PA-2, PA-7).
 
 Клиентскому ``Content-Type`` не верим. OOXML проверяется по оглавлению zip и
 ``[Content_Types].xml`` без распаковки частей (защита от zip-бомб). Текст — без NUL и управляющих
@@ -24,6 +24,7 @@ class FileKind(StrEnum):
     PPTX = "pptx"
     TXT = "txt"
     CSV = "csv"
+    MD = "md"
     PNG = "png"
     JPEG = "jpeg"
     GIF = "gif"
@@ -37,6 +38,7 @@ EXTENSIONS: Final[dict[str, FileKind]] = {
     "pptx": FileKind.PPTX,
     "txt": FileKind.TXT,
     "csv": FileKind.CSV,
+    "md": FileKind.MD,
     "png": FileKind.PNG,
     "jpg": FileKind.JPEG,
     "jpeg": FileKind.JPEG,
@@ -50,13 +52,20 @@ CONTENT_TYPES: Final[dict[FileKind, str]] = {
     FileKind.PPTX: "application/vnd.openxmlformats-officedocument.presentationml.presentation",
     FileKind.TXT: "text/plain; charset=utf-8",
     FileKind.CSV: "text/csv; charset=utf-8",
+    FileKind.MD: "text/markdown; charset=utf-8",
     FileKind.PNG: "image/png",
     FileKind.JPEG: "image/jpeg",
     FileKind.GIF: "image/gif",
     FileKind.WEBP: "image/webp",
 }
-# Показ в браузере (FR-6): только растровые картинки.
+# Показ в браузере (FR-6): только растровые картинки. Markdown — скачивание (спека 040).
 INLINE: Final = frozenset({FileKind.PNG, FileKind.JPEG, FileKind.GIF, FileKind.WEBP})
+_TEXT: Final = frozenset({FileKind.TXT, FileKind.CSV, FileKind.MD})
+_TEXT_BASE: Final[dict[FileKind, str]] = {
+    FileKind.TXT: "text/plain",
+    FileKind.CSV: "text/csv",
+    FileKind.MD: "text/markdown",
+}
 _OOXML_MAIN: Final[dict[FileKind, str]] = {
     FileKind.DOCX: "wordprocessingml.document.main+xml",
     FileKind.XLSX: "spreadsheetml.sheet.main+xml",
@@ -72,7 +81,7 @@ NAME_MAX: Final = 255
 
 def _refuse() -> Unprocessable:
     return Unprocessable(
-        "Тип файла не поддерживается: PDF, DOCX, XLSX, PPTX, TXT, CSV, PNG, JPEG, GIF, WebP",
+        "Тип файла не поддерживается: PDF, DOCX, XLSX, PPTX, TXT, CSV, MD, PNG, JPEG, GIF, WebP",
         code=ErrorCode.attachment_type_not_allowed,
     )
 
@@ -113,7 +122,7 @@ def _signature_ok(kind: FileKind, head: bytes) -> bool:
             return head[:4] == b"RIFF" and head[8:12] == b"WEBP"
         case FileKind.DOCX | FileKind.XLSX | FileKind.PPTX:
             return head.startswith(b"PK\x03\x04")
-        case FileKind.TXT | FileKind.CSV:
+        case FileKind.TXT | FileKind.CSV | FileKind.MD:
             return True
 
 
@@ -151,12 +160,11 @@ def _text_ok(path: Path) -> bool:
 
 def content_type_for(kind: FileKind, path: Path) -> str:
     """MIME для отдачи; у текста — фактическая кодировка (UTF-8 или Windows-1251)."""
-    if kind not in (FileKind.TXT, FileKind.CSV):
+    if kind not in _TEXT:
         return CONTENT_TYPES[kind]
     decoded = _decode_text(path.read_bytes())
     charset = "utf-8" if decoded is None else decoded[1]
-    base = "text/plain" if kind is FileKind.TXT else "text/csv"
-    return f"{base}; charset={charset}"
+    return f"{_TEXT_BASE[kind]}; charset={charset}"
 
 
 def detect_kind(name: str, head: bytes, path: Path) -> FileKind:
@@ -166,6 +174,6 @@ def detect_kind(name: str, head: bytes, path: Path) -> FileKind:
         raise _refuse()
     if kind in _OOXML_MAIN and not _ooxml_ok(kind, path):
         raise _refuse()
-    if kind in (FileKind.TXT, FileKind.CSV) and not _text_ok(path):
+    if kind in _TEXT and not _text_ok(path):
         raise _refuse()
     return kind

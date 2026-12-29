@@ -85,6 +85,8 @@ async def test_011_ac1_size_boundaries(api_env: ApiEnv) -> None:
         ("скрин.png", fx.PNG, 201),
         ("смета.xlsx", fx.ooxml("xlsx"), 201),
         ("1251.csv", fx.TXT_1251, 201),
+        ("заметка.md", fx.TXT_UTF8, 201),
+        ("note.markdown", fx.TXT_UTF8, 422),
         ("logo.svg", b"<svg/>", 422),
         ("page.html", b"<html></html>", 422),
         ("macro.docx", fx.ooxml("docx", macro=True), 422),
@@ -137,17 +139,22 @@ async def test_011_ac5_download_headers(api_env: ApiEnv) -> None:
     w = await _world(api_env)
     png = (await _upload(w, "member", "скрин.png", fx.PNG)).json()
     pdf = (await _upload(w, "member", 'отчёт "итог".pdf', fx.PDF)).json()
+    md = (await _upload(w, "member", "заметка.md", fx.TXT_UTF8)).json()
     auth = api_env.auth(w.tokens["ba"])
     r_png = await api_env.client.get(f"/api/v1/attachments/{png['id']}/content", headers=auth)
     r_pdf = await api_env.client.get(f"/api/v1/attachments/{pdf['id']}/content", headers=auth)
+    r_md = await api_env.client.get(f"/api/v1/attachments/{md['id']}/content", headers=auth)
     assert r_png.status_code == 200 and r_png.content == fx.PNG
     assert r_png.headers["content-disposition"].startswith("inline")
     assert r_pdf.headers["content-disposition"].startswith("attachment")
+    assert r_md.headers["content-disposition"].startswith("attachment")
     assert quote('отчёт "итог".pdf') in r_pdf.headers["content-disposition"]
-    for r in (r_png, r_pdf):
+    for r in (r_png, r_pdf, r_md):
         assert r.headers["x-content-type-options"] == "nosniff"
         assert r.headers["content-security-policy"].startswith("sandbox")
     assert r_pdf.headers["content-type"] == "application/pdf"
+    assert r_md.headers["content-type"] == "text/markdown; charset=utf-8"
+    assert md["kind"] == "md"
 
 
 async def test_011_ac6_name_never_in_path(api_env: ApiEnv) -> None:
@@ -272,6 +279,9 @@ async def test_011_cp1251_text_is_served_with_its_charset(api_env: ApiEnv) -> No
     assert item["content_type"] == "text/plain; charset=windows-1251"
     utf = (await _upload(w, "member", "utf.csv", fx.CSV)).json()
     assert utf["content_type"] == "text/csv; charset=utf-8"
+    md = (await _upload(w, "member", "1251.md", fx.TXT_1251)).json()
+    assert md["kind"] == "md"
+    assert md["content_type"] == "text/markdown; charset=windows-1251"
 
 
 async def test_011_ac4_parallel_uploads_respect_limit(committed_api_env: ApiEnv) -> None:
