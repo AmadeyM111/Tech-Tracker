@@ -27,6 +27,8 @@ def _detect(tmp_path: Path, name: str, data: bytes) -> FileKind:
         ("заметка.txt", fx.TXT_UTF8, FileKind.TXT),
         ("заметка-1251.txt", fx.TXT_1251, FileKind.TXT),
         ("выгрузка.csv", fx.CSV, FileKind.CSV),
+        ("заметка.md", fx.TXT_UTF8, FileKind.MD),
+        ("заметка-1251.md", fx.TXT_1251, FileKind.MD),
         ("скрин.png", fx.PNG, FileKind.PNG),
         ("фото.jpg", fx.JPEG, FileKind.JPEG),
         ("фото.jpeg", fx.JPEG, FileKind.JPEG),
@@ -59,6 +61,8 @@ def test_011_ac2_allowed_types(tmp_path: Path, name: str, data: bytes, kind: Fil
         ("broken.docx", b"PK\x03\x04garbage"),
         ("bin.txt", b"text\x00binary"),
         ("ctrl.txt", b"text\x07bell"),
+        ("note.md", b"text\x00binary"),
+        ("note.markdown", fx.TXT_UTF8),
         ("noext", fx.PDF),
     ],
 )

@@ -479,7 +479,7 @@ TRUNCATE` — в бэклоге (plan D-8).
 | `project_id` | uuid | нет | FK → `project.id`, `CASCADE` |
 | `created_by` | uuid | да | автор, FK → `app_user.id`, `RESTRICT` |
 | `original_name` | varchar(255) | нет | 1..255 символов (`ck_attachment_name_length`) |
-| `kind` | text | нет | `pdf, docx, xlsx, pptx, txt, csv, png, jpeg, gif, webp` (`ck_attachment_kind_valid`) |
+| `kind` | text | нет | `pdf, docx, xlsx, pptx, txt, csv, png, jpeg, gif, webp, md` (`ck_attachment_kind_valid`; `md` — спека 040) |
 | `content_type` | text | нет | MIME по `kind` |
 | `size_bytes` | bigint | нет | > 0 |
 | `sha256` | text | нет | 64 hex |
@@ -680,6 +680,7 @@ Access (1 час) и refresh (90 суток, ротация) токены гра
 | `0019` | DoD, блокер, evidence и `task.mode`: колонки `task.blocked*` / `human_close_only` / `mode`, таблица `task_dod_criterion` с `kind`/`evidence_*` (спеки 033+036); `down_revision` 0021 |
 | `0020` | внешние сообщения MCP inbox `external_message` (спека 034); `down_revision` 0019 |
 | `0022` | ссылка-приглашение `project_invite` (спека 039); `down_revision` 0020; откат удаляет таблицу |
+| `0023` | вложения Markdown: `ck_attachment_kind_valid` добавляет `md` (спека 040); `down_revision` 0022 |
 | `0020` | inbox MCP: таблица `external_message` (спека 034); `down_revision` `0019`; откат удаляет таблицу |
 
 Применённые миграции не правятся; любое изменение модели — новая миграция. Проверка соответствия
