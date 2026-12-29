@@ -2025,7 +2025,7 @@ export interface components {
          * FileKind
          * @enum {string}
          */
-        FileKind: "pdf" | "docx" | "xlsx" | "pptx" | "txt" | "csv" | "png" | "jpeg" | "gif" | "webp";
+        FileKind: "pdf" | "docx" | "xlsx" | "pptx" | "txt" | "csv" | "md" | "png" | "jpeg" | "gif" | "webp";
         /**
          * InviteCreatedOut
          * @description Ответ на создание или замену: открытый токен один раз.

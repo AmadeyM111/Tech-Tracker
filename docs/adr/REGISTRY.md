@@ -28,7 +28,8 @@
 | 0032 | Evidence, mode и classify_task (спека 036, CD-07+CD-10+CD-11) | `docs/adr/0032-evidence-and-classify.md` | предложено |
 | 0033 | Слои знаний `knowledge_record` (спека 037, CD-08+CD-09) | `docs/adr/0033-knowledge-records.md` | предложено |
 | 0034 | Ссылка-приглашение в проект (спека 039) | `docs/adr/0034-project-invite.md` | предложено |
-| 0035+ | ADR — с 0035 | — | свободно |
+| 0035 | Вложения Markdown `.md` (спека 040) | `docs/adr/0035-attachment-markdown.md` | предложено |
+| 0036+ | ADR — с 0036 | — | свободно |
 
 ## Спеки
 | № | Тема | Где |
@@ -62,6 +63,7 @@
 | 037 | слои знаний `knowledge_record` (CD-08+CD-09) | `specs/037-knowledge-records/` |
 | 038 | классификатор `routine` vs `research`, MCP `classify_task` (CD-10); ADR нет, колонка `task.mode` — спека 036 | `specs/038-classify-task/` |
 | 039 | ссылка-приглашение в проект | `specs/039-project-invite/` (ветка `feat/039-project-invite`) |
+| 040 | вложения Markdown `.md` | `specs/040-attachment-markdown/` (ветка `feat/040-attachment-markdown`) |
 
 ## Миграции alembic
 | № | Тема | Где |
@@ -79,3 +81,4 @@
 | 0020 | `external_message` (спека 034, CD-02+CD-04) | `feat/cd-02-04-mcp-inbox`; `down_revision` = 0019 |
 | 0021 | `knowledge_record` (спека 037, CD-08+CD-09) | main; `down_revision` = 0018 |
 | 0022 | `project_invite` (спека 039) | `feat/039-project-invite`; `down_revision` = 0020 |
+| 0023 | `ck_attachment_kind_valid` + `md` (спека 040) | `feat/040-attachment-markdown`; `down_revision` = 0022 |
