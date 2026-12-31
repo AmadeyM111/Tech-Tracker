@@ -123,21 +123,21 @@ describe("no duplicate fields (T101, backlog item 2)", () => {
 
   it("t101_each_field_label_appears_exactly_once_with_all_rights", async () => {
     await openCard();
-    for (const key of ["tasks.col_status", "tasks.col_priority", "tasks.col_assignee", "tasks.col_due", "tasks.field_description"]) {
+    for (const key of ["tasks.col_status", "tasks.col_priority", "tasks.col_assignee", "tasks.col_agent", "tasks.col_due", "tasks.field_description"]) {
       expect(screen.getAllByText(d(key)), key).toHaveLength(1);
     }
   });
 
   it("t101_each_field_label_appears_exactly_once_without_rights", async () => {
     await openCard(() => card({ permissions: NO_PERMS }));
-    for (const key of ["tasks.col_status", "tasks.col_priority", "tasks.col_assignee", "tasks.col_due", "tasks.field_description"]) {
+    for (const key of ["tasks.col_status", "tasks.col_priority", "tasks.col_assignee", "tasks.col_agent", "tasks.col_due", "tasks.field_description"]) {
       expect(screen.getAllByText(d(key)), key).toHaveLength(1);
     }
   });
 
   it("t101_every_field_has_exactly_one_data_field_node_in_the_card", async () => {
     const { container } = await openCard();
-    for (const name of ["status", "priority", "assignee", "due_date", "description"]) {
+    for (const name of ["status", "priority", "assignee", "agent", "due_date", "description"]) {
       const own = Array.from(container.querySelectorAll(`[data-field="${name}"]`)).filter(
         (el) => el.closest('[data-section="subtasks"]') === null,
       );
@@ -653,6 +653,35 @@ describe("T84 review gaps", () => {
     fireEvent.submit(form);
     await waitCount(f, PATCH, 1);
     expect(await bodyOf(f.last(PATCH))).toEqual({ priority: "medium" });
+  });
+
+  it("041_agent_select_sends_token_id", async () => {
+    const tokenId = "a1a1a1a1-0000-4000-8000-000000000001";
+    const { f } = await openCard(() => card({ agent: null }), {
+      "GET /api/v1/me/tokens": () =>
+        j(200, [
+          {
+            id: tokenId,
+            name: "Юрмунг",
+            created_at: "2026-10-05T08:00:00Z",
+            expires_at: "2026-12-31T08:00:00Z",
+            last_used_at: null,
+            revoked_at: null,
+            active: true,
+            read_only: false,
+          },
+        ]),
+      [PATCH]: () =>
+        j(200, card({ agent: { id: tokenId, name: "Юрмунг", stale: false, claimed: false } })),
+    });
+    const select = await waitFor(() => {
+      const el = document.querySelector<HTMLSelectElement>('select[name="agent_token_id"]');
+      expect(el?.querySelector(`option[value="${tokenId}"]`)).not.toBeNull();
+      return el!;
+    });
+    setValue(select, tokenId);
+    await waitCount(f, PATCH, 1);
+    expect(await bodyOf(f.last(PATCH))).toEqual({ agent_token_id: tokenId });
   });
 
   it("m12_load_422_is_shown_as_not_found_single_alert_without_forms", async () => {

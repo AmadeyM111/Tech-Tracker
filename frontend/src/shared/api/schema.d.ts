@@ -1652,6 +1652,20 @@ export interface components {
             /** Total */
             total: number;
         };
+        /** AgentRef */
+        AgentRef: {
+            /** Claimed */
+            claimed: boolean;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Name */
+            name: string;
+            /** Stale */
+            stale: boolean;
+        };
         /**
          * AttachmentOut
          * @description Вложение задачи: метаданные и права; путь хранения не отдаётся.
@@ -2784,6 +2798,7 @@ export interface components {
         };
         /** TaskDetail */
         TaskDetail: {
+            agent: components["schemas"]["AgentRef"] | null;
             assignee: components["schemas"]["UserRef"] | null;
             /** Assignee Client Name */
             assignee_client_name: string | null;
@@ -2884,6 +2899,8 @@ export interface components {
         };
         /** TaskPermissions */
         TaskPermissions: {
+            /** Change Agent */
+            change_agent: boolean;
             /** Change Assignee */
             change_assignee: boolean;
             /** Change Status */
@@ -2911,8 +2928,9 @@ export interface components {
          * TaskUpdate
          * @description Все поля необязательны; не переданное поле не меняется (``model_fields_set``).
          *
-         *     ``null`` допустим только у ``assignee_id`` и ``due_date`` (снимает значение). У остальных
-         *     ``default_factory`` лишь делает поле необязательным без ``null``/``default`` в OpenAPI.
+         *     ``null`` допустим только у ``assignee_id``, ``due_date`` и ``agent_token_id``
+         *     (снимает значение). У остальных ``default_factory`` лишь делает поле
+         *     необязательным без ``null``/``default`` в OpenAPI.
          *
          *     Задача верхнего уровня (не подзадача): проверяются только реально меняющиеся поля.
          *     Снять исполнителя (``assignee_id: null``), снять срок (``due_date: null``) или сделать
@@ -2923,6 +2941,8 @@ export interface components {
          *     снятие исполнителя и срока и срок в прошлом допустимы.
          */
         TaskUpdate: {
+            /** Agent Token Id */
+            agent_token_id?: string | null;
             /** Assignee Id */
             assignee_id?: string | null;
             /** Blocked */

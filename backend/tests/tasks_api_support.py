@@ -102,6 +102,7 @@ DETAIL_FIELDS = {
     "mode",
     "source",
     "source_url",
+    "agent",
 }
 PERM_FIELDS = {
     "edit",
@@ -110,6 +111,7 @@ PERM_FIELDS = {
     "delete",
     "create_subtask",
     "check_dod",
+    "change_agent",
 }
 BRIEF_FIELDS = {"id", "title", "status", "priority", "due_date", "assignee"}
 LIST_FIELDS = {

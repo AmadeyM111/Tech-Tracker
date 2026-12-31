@@ -15,6 +15,7 @@ import { UserPicker } from "../../shared/ui/UserPicker";
 import { Attachments } from "../attachments/Attachments";
 import { Comments } from "../comments/Comments";
 import { listAllMembers } from "../projects/api";
+import { AGENT_TOKENS_KEY, listAgentTokens } from "../tokens/api";
 import { BlockerMark } from "../../shared/ui/BlockerMark";
 import {
   addDodCriterion,
@@ -133,6 +134,20 @@ function TaskCard({ task, pollError }: { task: TaskDetail; pollError: string | n
     retry: false,
   });
   const candidateIds = (members.data ?? []).filter((m) => !m.is_blocked && m.role !== null).map((m) => m.user.id);
+  const tokens = useQuery({
+    queryKey: AGENT_TOKENS_KEY,
+    queryFn: listAgentTokens,
+    enabled: permissions.change_agent,
+    retry: false,
+  });
+  const agentChoices = (() => {
+    const writable = (tokens.data ?? []).filter((tok) => tok.active && !tok.read_only);
+    const current = task.agent;
+    if (current !== null && !writable.some((tok) => tok.id === current.id)) {
+      return [{ id: current.id, name: current.name }, ...writable.map((tok) => ({ id: tok.id, name: tok.name }))];
+    }
+    return writable.map((tok) => ({ id: tok.id, name: tok.name }));
+  })();
 
   /** One action at a time; the error (if any) goes to the single alert region. */
   async function run(action: () => Promise<void>): Promise<void> {
@@ -452,6 +467,44 @@ function TaskCard({ task, pollError }: { task: TaskDetail; pollError: string | n
             <>
               {personName(task.assignee)}
               <AgentMark name={task.assignee_client_name} />
+            </>
+          )}
+        </dd>
+
+        <dt id={field("agent-caption")}>{t("tasks.col_agent")}</dt>
+        <dd data-field="agent">
+          {permissions.change_agent ? (
+            <>
+              <select
+                name="agent_token_id"
+                aria-labelledby={field("agent-caption")}
+                value={task.agent?.id ?? ""}
+                disabled={pending}
+                onChange={(e) => {
+                  const value = e.target.value;
+                  void patch({ agent_token_id: value === "" ? null : value });
+                }}
+              >
+                <option value="">{t("tasks.agent_none")}</option>
+                {agentChoices.map((tok) => (
+                  <option key={tok.id} value={tok.id}>
+                    {tok.name}
+                  </option>
+                ))}
+              </select>
+              {task.agent?.stale === true ? <p>{t("tasks.agent_stale")}</p> : null}
+              {task.agent === null ? null : (
+                <button type="button" data-action="clear-agent" disabled={pending} onClick={() => void patch({ agent_token_id: null })}>
+                  {t("tasks.agent_clear")}
+                </button>
+              )}
+            </>
+          ) : task.agent === null ? (
+            t("tasks.agent_none")
+          ) : (
+            <>
+              {task.agent.name}
+              {task.agent.stale ? <p>{t("tasks.agent_stale")}</p> : null}
             </>
           )}
         </dd>

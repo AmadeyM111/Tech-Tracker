@@ -12,7 +12,7 @@
 - **Попытки:** 1
 
 ## T02 — модель и MCP
-- **Статус:** IN_PROGRESS
+- **Статус:** DONE
 - **AC:** AC-1…AC-9
 - **Файлы:** `backend/app/domain/tasks/*`, `backend/app/api/mcp/tools/agents.py`, `backend/migrations/versions/0024_agent_executors.py`, `frontend/src/features/tasks/*`
 - **Зависит от:** T01

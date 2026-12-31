@@ -83,12 +83,14 @@ async def test_registry_lists_tools_for_business_roles(api_env: ApiEnv) -> None:
         [
             "add_comment",
             "check_dod_criterion",
+            "claim_agent_task",
             "classify_task",
             "create_project",
             "create_subtask",
             "create_task",
             "get_project",
             "get_task",
+            "list_agent_tasks",
             "list_comments",
             "list_my_tasks",
             "list_project_tasks",
@@ -98,6 +100,7 @@ async def test_registry_lists_tools_for_business_roles(api_env: ApiEnv) -> None:
             "list_projects",
             "list_stuck_work",
             "propose_entities",
+            "submit_agent_result",
             "update_task",
             "upsert_knowledge",
         ]

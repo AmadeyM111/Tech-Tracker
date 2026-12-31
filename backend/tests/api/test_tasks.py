@@ -1170,6 +1170,7 @@ async def test_t77_response_schemas_match_plan_11_4_and_nulls_only_where_allowed
         "blocked_at",
         "source",
         "source_url",
+        "agent",
     }
     for name, prop in detail["properties"].items():
         assert _is_nullable(spec, prop) == (name in nullable_detail), name
@@ -1204,7 +1205,7 @@ async def test_t77_request_schemas_forbid_extra_and_have_no_null_where_required(
     if name == "TaskCreate":
         expected |= {"mode", "dod_criteria"}
     if name == "TaskUpdate":
-        expected |= {"status", "blocked", "blocked_reason", "human_close_only"}
+        expected |= {"status", "blocked", "blocked_reason", "human_close_only", "agent_token_id"}
     assert set(schema["properties"]) == expected
     assert schema.get("additionalProperties") is False
     required = set(schema.get("required", []))
@@ -1216,6 +1217,7 @@ async def test_t77_request_schemas_forbid_extra_and_have_no_null_where_required(
     nullable = {"assignee_id", "due_date"}
     if name == "TaskUpdate":
         nullable.add("blocked_reason")
+        nullable.add("agent_token_id")
     for field in nullable:
         assert _is_nullable(spec, props[field]), field
     assert any(v.get("type") == "string" for v in _variants(props["due_date"]))

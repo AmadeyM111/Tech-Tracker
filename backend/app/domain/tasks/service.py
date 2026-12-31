@@ -40,6 +40,7 @@ from app.domain.events.writer import FieldChange, JsonValue, record_event
 from app.domain.notifications import producer as notifications
 from app.domain.projects.models import ProjectMember
 from app.domain.projects.queries import load_project_facts
+from app.domain.tasks import agents as agents_mod
 from app.domain.tasks import dod as dod_mod
 from app.domain.tasks import positions
 from app.domain.tasks.classify import require_research_dod
@@ -293,6 +294,7 @@ class TaskPatch:
     blocked: bool | Unset = UNSET
     blocked_reason: str | None | Unset = UNSET
     human_close_only: bool | Unset = UNSET
+    agent_token_id: UUID | None | Unset = UNSET
 
 
 _FIELDS: Final = (
@@ -303,10 +305,13 @@ _FIELDS: Final = (
     "priority",
     "status",
     "human_close_only",
+    "agent_token_id",
 )
 _FULL_EDIT_FIELDS: Final = ("title", "description", "due_date", "priority")
 # лента (plan §10.5): приоритет и метки событий не дают
-_FEED_FIELDS: Final = frozenset({"status", "assignee_id", "due_date", "title", "description"})
+_FEED_FIELDS: Final = frozenset(
+    {"status", "assignee_id", "due_date", "title", "description", "agent_token_id"}
+)
 _FEED_VALUE_FIELDS: Final = frozenset({"status", "assignee_id", "due_date"})
 
 
@@ -363,6 +368,8 @@ def _authorize(actor: Actor, project: ProjectFacts, task: Task, changed: dict[st
         created_by=task.created_by, assignee_id=task.assignee_id, parent_id=task.parent_id
     )
     if "status" in changed and not can_change_task_status(actor, project, facts):
+        raise Forbidden()
+    if "agent_token_id" in changed and not can_change_task_status(actor, project, facts):
         raise Forbidden()
     if "assignee_id" in changed and not can_change_assignee(actor, project, facts):
         raise Forbidden()
@@ -490,6 +497,8 @@ async def _persist_patch(
         if name in changed:
             value = changed[name]
             setattr(task, name, TaskPriority(value).value if name == "priority" else value)
+    if "agent_token_id" in changed:
+        await agents_mod.apply_agent(db, actor, task, changed["agent_token_id"])
     await db.flush()
     await _record_update(db, actor, task, before, changed)
     await _notify_update(db, actor, project, task, before, changed)
