@@ -29,7 +29,8 @@
 | 0033 | Слои знаний `knowledge_record` (спека 037, CD-08+CD-09) | `docs/adr/0033-knowledge-records.md` | предложено |
 | 0034 | Ссылка-приглашение в проект (спека 039) | `docs/adr/0034-project-invite.md` | предложено |
 | 0035 | Вложения Markdown `.md` (спека 040) | `docs/adr/0035-attachment-markdown.md` | предложено |
-| 0036+ | ADR — с 0036 | — | свободно |
+| 0036 | Агент-исполнитель на задаче (спека 041) | `docs/adr/0036-agent-executors.md` | предложено |
+| 0037+ | ADR — с 0037 | — | свободно |
 
 ## Спеки
 | № | Тема | Где |
@@ -64,6 +65,7 @@
 | 038 | классификатор `routine` vs `research`, MCP `classify_task` (CD-10); ADR нет, колонка `task.mode` — спека 036 | `specs/038-classify-task/` |
 | 039 | ссылка-приглашение в проект | `specs/039-project-invite/` (ветка `feat/039-project-invite`) |
 | 040 | вложения Markdown `.md` | `specs/040-attachment-markdown/` (ветка `feat/040-attachment-markdown`) |
+| 041 | агент-исполнитель на задаче | `specs/041-agent-executors/` (ветка `feat/041-agent-executors`) |
 
 ## Миграции alembic
 | № | Тема | Где |
@@ -82,3 +84,4 @@
 | 0021 | `knowledge_record` (спека 037, CD-08+CD-09) | main; `down_revision` = 0018 |
 | 0022 | `project_invite` (спека 039) | `feat/039-project-invite`; `down_revision` = 0020 |
 | 0023 | `ck_attachment_kind_valid` + `md` (спека 040) | `feat/040-attachment-markdown`; `down_revision` = 0022 |
+| 0024 | `task.agent_token_id` / `agent_claimed_at` (спека 041) | `feat/041-agent-executors`; `down_revision` = 0023 |

@@ -89,6 +89,8 @@ EXPECTED_COLUMNS: dict[str, dict[str, tuple[str, int | None, bool]]] = {
         "priority": TEXT,
         "due_date": ("date", None, True),
         "assignee_id": UUID_N,
+        "agent_token_id": UUID_N,
+        "agent_claimed_at": TS_N,
         "position": ("bigint", None, True),
         "created_by": UUID_,
         "blocked": BOOL,

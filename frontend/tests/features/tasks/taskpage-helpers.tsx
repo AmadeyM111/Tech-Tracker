@@ -145,6 +145,7 @@ export const ALL_PERMS = {
   delete: true,
   create_subtask: true,
   check_dod: true,
+  change_agent: true,
 };
 export const NO_PERMS = {
   edit: false,
@@ -153,8 +154,15 @@ export const NO_PERMS = {
   delete: false,
   create_subtask: false,
   check_dod: false,
+  change_agent: false,
 };
-export const EXECUTOR_PERMS = { ...NO_PERMS, change_status: true, create_subtask: true, check_dod: true };
+export const EXECUTOR_PERMS = {
+  ...NO_PERMS,
+  change_status: true,
+  change_agent: true,
+  create_subtask: true,
+  check_dod: true,
+};
 
 export function sub(id: string, title: string, status = "todo") {
   return {
@@ -201,6 +209,7 @@ export function cardRoutes(
     [MEMBERS]: () => j(200, page([M_OWNER, M_ME, M_KUZNETSOV, M_SIDOROV])),
     // T85: карточка читает комментарии; по умолчанию их нет.
     [`GET /api/v1/tasks/${TID1}/comments`]: () => j(200, page([])),
+    "GET /api/v1/me/tokens": () => j(200, []),
     ...over,
   };
 }

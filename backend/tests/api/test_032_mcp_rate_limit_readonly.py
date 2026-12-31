@@ -24,6 +24,8 @@ WRITE_TOOLS = frozenset(
         "check_dod_criterion",
         "classify_task",
         "ingest_message",
+        "claim_agent_task",
+        "submit_agent_result",
     }
 )
 

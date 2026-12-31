@@ -203,6 +203,7 @@ async def test_subtask_card_permissions_follow_the_same_rules(api_env: ApiEnv) -
         "delete": True,
         "create_subtask": False,
         "check_dod": True,
+        "change_agent": True,
     }
     assert owner == {
         "edit": True,
@@ -211,6 +212,7 @@ async def test_subtask_card_permissions_follow_the_same_rules(api_env: ApiEnv) -
         "delete": True,
         "create_subtask": False,
         "check_dod": True,
+        "change_agent": True,
     }
     assert other == {  # 002/AC-13: БА-участник не владелец; подзадач у подзадачи нет
         "edit": True,
@@ -219,6 +221,7 @@ async def test_subtask_card_permissions_follow_the_same_rules(api_env: ApiEnv) -
         "delete": True,
         "create_subtask": False,
         "check_dod": True,
+        "change_agent": True,
     }
 
 

@@ -291,6 +291,35 @@
         "title": "AdminUserPage",
         "type": "object"
       },
+      "AgentRef": {
+        "properties": {
+          "claimed": {
+            "title": "Claimed",
+            "type": "boolean"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "stale": {
+            "title": "Stale",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "stale",
+          "claimed"
+        ],
+        "title": "AgentRef",
+        "type": "object"
+      },
       "AttachmentOut": {
         "description": "Вложение задачи: метаданные и права; путь хранения не отдаётся.",
         "properties": {
@@ -3145,6 +3174,16 @@
       },
       "TaskDetail": {
         "properties": {
+          "agent": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AgentRef"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "assignee": {
             "anyOf": [
               {
@@ -3360,7 +3399,8 @@
           "dod",
           "mode",
           "source",
-          "source_url"
+          "source_url",
+          "agent"
         ],
         "title": "TaskDetail",
         "type": "object"
@@ -3516,6 +3556,10 @@
       },
       "TaskPermissions": {
         "properties": {
+          "change_agent": {
+            "title": "Change Agent",
+            "type": "boolean"
+          },
           "change_assignee": {
             "title": "Change Assignee",
             "type": "boolean"
@@ -3547,7 +3591,8 @@
           "change_assignee",
           "delete",
           "create_subtask",
-          "check_dod"
+          "check_dod",
+          "change_agent"
         ],
         "title": "TaskPermissions",
         "type": "object"
@@ -3573,8 +3618,20 @@
       },
       "TaskUpdate": {
         "additionalProperties": false,
-        "description": "Все поля необязательны; не переданное поле не меняется (``model_fields_set``).\n\n``null`` допустим только у ``assignee_id`` и ``due_date`` (снимает значение). У остальных\n``default_factory`` лишь делает поле необязательным без ``null``/``default`` в OpenAPI.\n\nЗадача верхнего уровня (не подзадача): проверяются только реально меняющиеся поля.\nСнять исполнителя (``assignee_id: null``), снять срок (``due_date: null``) или сделать\nописание пустым (после обрезки пробелов) нельзя — 422 ``validation_error``; срок раньше\nсегодняшней даты по Europe/Moscow — 422 ``due_date_in_past`` (``validation_error``\nпроверяется раньше). Неизменённые поля не проверяются: у задачи с пустым значением\nможно менять другие поля. Права (403, 404) проверяются раньше полей. У подзадачи\nснятие исполнителя и срока и срок в прошлом допустимы.",
+        "description": "Все поля необязательны; не переданное поле не меняется (``model_fields_set``).\n\n``null`` допустим только у ``assignee_id``, ``due_date`` и ``agent_token_id``\n(снимает значение). У остальных ``default_factory`` лишь делает поле\nнеобязательным без ``null``/``default`` в OpenAPI.\n\nЗадача верхнего уровня (не подзадача): проверяются только реально меняющиеся поля.\nСнять исполнителя (``assignee_id: null``), снять срок (``due_date: null``) или сделать\nописание пустым (после обрезки пробелов) нельзя — 422 ``validation_error``; срок раньше\nсегодняшней даты по Europe/Moscow — 422 ``due_date_in_past`` (``validation_error``\nпроверяется раньше). Неизменённые поля не проверяются: у задачи с пустым значением\nможно менять другие поля. Права (403, 404) проверяются раньше полей. У подзадачи\nснятие исполнителя и срока и срок в прошлом допустимы.",
         "properties": {
+          "agent_token_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Agent Token Id"
+          },
           "assignee_id": {
             "anyOf": [
               {

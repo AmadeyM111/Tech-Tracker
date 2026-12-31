@@ -64,7 +64,7 @@ __all__ = [
 ]
 
 PREFIX = "u002."
-HEAD_REVISION = "0023"  # голова цепочки: 0023 markdown (после 0022 invite)
+HEAD_REVISION = "0024"  # голова цепочки: 0024 agent executors (после 0023 markdown)
 FAILURE_MARK = "gt_test_injected_failure"
 _FAIL_FUNCTION = "gt_test_fail_0006"
 _PAST = datetime(2026, 10, 1, 8, 0, 0, tzinfo=UTC)
@@ -447,6 +447,7 @@ async def data_fingerprint(
                 "((to_jsonb(t) || jsonb_build_object('priority', "
                 "CASE t.priority WHEN 'base' THEN 'medium' ELSE t.priority END))"
                 " - 'blocked' - 'blocked_reason' - 'blocked_by' - 'blocked_at'"
+                " - 'agent_token_id' - 'agent_claimed_at'"
                 " - 'human_close_only' - 'mode')::text"
             )
         elif table == "app_user":

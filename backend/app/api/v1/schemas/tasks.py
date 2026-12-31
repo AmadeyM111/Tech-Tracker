@@ -85,8 +85,9 @@ class TaskCreate(BaseModel):
 class TaskUpdate(BaseModel):
     """Все поля необязательны; не переданное поле не меняется (``model_fields_set``).
 
-    ``null`` допустим только у ``assignee_id`` и ``due_date`` (снимает значение). У остальных
-    ``default_factory`` лишь делает поле необязательным без ``null``/``default`` в OpenAPI.
+    ``null`` допустим только у ``assignee_id``, ``due_date`` и ``agent_token_id``
+    (снимает значение). У остальных ``default_factory`` лишь делает поле
+    необязательным без ``null``/``default`` в OpenAPI.
 
     Задача верхнего уровня (не подзадача): проверяются только реально меняющиеся поля.
     Снять исполнителя (``assignee_id: null``), снять срок (``due_date: null``) или сделать
@@ -108,6 +109,7 @@ class TaskUpdate(BaseModel):
     blocked: bool = Field(default_factory=lambda: False)
     blocked_reason: str | None = None
     human_close_only: bool = Field(default_factory=lambda: True)
+    agent_token_id: UUID | None = None
 
 
 class DodCriterionPatch(BaseModel):
@@ -152,6 +154,16 @@ class TaskPermissions(BaseModel):
     delete: bool
     create_subtask: bool
     check_dod: bool
+    change_agent: bool
+
+
+class AgentRef(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: UUID
+    name: str
+    stale: bool
+    claimed: bool
 
 
 class TaskBrief(BaseModel):
@@ -194,6 +206,7 @@ class TaskDetail(BaseModel):
     mode: TaskMode
     source: str | None
     source_url: str | None
+    agent: AgentRef | None
 
 
 class TaskListItem(BaseModel):

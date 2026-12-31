@@ -72,6 +72,10 @@ class Task(UUIDPkMixin, TimestampMixin, WorkspaceMixin, SoftDeleteMixin, Base):
             name="blocked_fields",
         ),
         CheckConstraint("mode IN ('routine','research')", name="task_mode_valid"),
+        CheckConstraint(
+            "agent_claimed_at IS NULL OR agent_token_id IS NOT NULL",
+            name="agent_claimed_fields",
+        ),
     )
 
     project_id: Mapped[UUID] = mapped_column(
@@ -111,6 +115,14 @@ class Task(UUIDPkMixin, TimestampMixin, WorkspaceMixin, SoftDeleteMixin, Base):
     blocked_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     human_close_only: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True)
     mode: Mapped[str] = mapped_column(Text, nullable=False, default=TaskMode.ROUTINE.value)
+    agent_token_id: Mapped[UUID | None] = mapped_column(
+        Uuid,
+        ForeignKey("api_token.id", ondelete="SET NULL", deferrable=True, initially="IMMEDIATE"),
+        nullable=True,
+    )
+    agent_claimed_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True), nullable=True
+    )
 
 
 class TaskDodCriterion(UUIDPkMixin, TimestampMixin, WorkspaceMixin, Base):
@@ -184,4 +196,11 @@ Index(
     Task.project_id,
     Task.created_at.desc(),
     postgresql_where=text("deleted_at IS NULL"),
+)
+# Очередь агента-исполнителя (спека 041).
+Index(
+    "ix_task_workspace_id_agent_token_id",
+    Task.workspace_id,
+    Task.agent_token_id,
+    postgresql_where=text("deleted_at IS NULL AND agent_token_id IS NOT NULL"),
 )

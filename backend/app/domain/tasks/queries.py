@@ -31,6 +31,7 @@ from app.domain.access.roles import Actor, Capability
 from app.domain.inbox import service as inbox
 from app.domain.projects.models import Project, ProjectMember
 from app.domain.projects.queries import load_project_facts
+from app.domain.tasks.agents import AgentRef, agent_ref
 from app.domain.tasks.attribution import attr_of, load_task_attribution
 from app.domain.tasks.context import load_task_context
 from app.domain.tasks.dod import DodView, load_dod
@@ -58,6 +59,7 @@ class TaskPermissions:
     delete: bool
     create_subtask: bool
     check_dod: bool
+    change_agent: bool
 
 
 @dataclass(frozen=True)
@@ -98,6 +100,7 @@ class TaskView:
     mode: TaskMode
     source: str | None = None
     source_url: str | None = None
+    agent: AgentRef | None = None
 
 
 @dataclass(frozen=True)
@@ -214,7 +217,9 @@ async def get_task(db: AsyncSession, actor: Actor, task_id: UUID) -> TaskView:
             create_subtask=facts.parent_id is None
             and can_create_subtask(actor, ctx.project, facts, actor.user_id),
             check_dod=can_check_dod(actor, ctx.project, facts),
+            change_agent=can_change_task_status(actor, ctx.project, facts),
         ),
+        agent=await agent_ref(db, task),
         blocked=task.blocked,
         blocked_reason=task.blocked_reason,
         blocked_by=_ref(refs, task.blocked_by),

@@ -83,6 +83,7 @@ def patch_data(body: TaskUpdate) -> service.TaskPatch:
         blocked=pick("blocked", body.blocked),
         blocked_reason=pick("blocked_reason", body.blocked_reason),
         human_close_only=pick("human_close_only", body.human_close_only),
+        agent_token_id=pick("agent_token_id", body.agent_token_id),
     )
 
 
