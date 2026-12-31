@@ -157,6 +157,7 @@ async def _snapshot_without_priority(env: ApiEnv) -> list[str]:
     rows = await env.execute(
         text(
             "SELECT (to_jsonb(t) - 'priority' - 'blocked' - 'blocked_reason' - 'blocked_by'"
+            " - 'agent_token_id' - 'agent_claimed_at'"
             " - 'blocked_at' - 'human_close_only' - 'mode')::text FROM task t ORDER BY id"
         )
     )

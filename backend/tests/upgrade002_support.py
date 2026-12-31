@@ -447,6 +447,7 @@ async def data_fingerprint(
                 "((to_jsonb(t) || jsonb_build_object('priority', "
                 "CASE t.priority WHEN 'base' THEN 'medium' ELSE t.priority END))"
                 " - 'blocked' - 'blocked_reason' - 'blocked_by' - 'blocked_at'"
+                " - 'agent_token_id' - 'agent_claimed_at'"
                 " - 'human_close_only' - 'mode')::text"
             )
         elif table == "app_user":
