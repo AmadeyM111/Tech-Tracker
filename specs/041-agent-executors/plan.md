@@ -36,7 +36,7 @@ PATCH /tasks/{id} {agent_token_id: uuid | null}
 | AC | Где реализуется | Тест |
 |----|-----------------|------|
 | AC-1,2,9 | REST PATCH | `test_041_agent_executors.py` |
-| AC-3…8 | MCP | тот же файл |
+| AC-3…8, AC-10, AC-11 | MCP | тот же файл |
 | схема | alembic | `test_041_schema.py` |
 
 ## 7. Зависимости

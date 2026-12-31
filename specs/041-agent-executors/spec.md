@@ -34,7 +34,9 @@
   снятие, другой токен — `not_found`. Ответ `{id, status}`.
 - **FR-5 (MCP submit):** `submit_agent_result({task_id, result})` только после claim
   этим токеном: комментарий с телом `result` (1–10000, как у комментариев) и статус
-  `review`. Без claim — 422. Ответ `{id, status}`.
+  `review`. Без claim — 422. Повтор при уже `review` тем же токеном идемпотентен:
+  ответ `{id, status=review}`, второй комментарий не создаётся. После переназначения
+  или снятия агента — `not_found`. Ответ `{id, status}`.
 - **FR-6 (ключи):** write-инструменты скрыты у `read_only`. Отозванный/истёкший токен
   не проходит MCP (401), очередь пуста. OAuth `gtat_` не является PAT: очередь пуста,
   claim/submit — `not_found`.
@@ -57,6 +59,10 @@
 - **AC-5** (FR-4): Given назначение снято или другой токен When claim Then `not_found`.
 - **AC-6** (FR-5): Given claim When submit `result` Then комментарий с этим текстом,
   `status=review`.
+- **AC-10** (FR-5): Given задача уже `review` When повторный submit тем же токеном Then
+  один комментарий, `status=review`.
+- **AC-11** (FR-5): Given claim и submit, затем PATCH на другой токен или снятие When
+  submit прежним токеном Then `not_found`, нового комментария нет.
 - **AC-7** (FR-5): Given без claim When submit Then 422.
 - **AC-8** (FR-6): Given `read_only` When `tools/list` Then есть `list_agent_tasks`, нет
   `claim_agent_task` и `submit_agent_result`.

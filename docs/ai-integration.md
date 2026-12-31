@@ -104,7 +104,7 @@ codex mcp add gtrack --env GTRACK_TOKEN=$GTRACK_TOKEN --env GTRACK_URL=https://l
 | `list_stuck_work` | задачи без движения 48 часов (не done); просрочка — отдельное поле |
 | `list_agent_tasks` | очередь задач текущего PAT (статус `todo` или `in_progress`); чужие токены не видны |
 | `claim_agent_task` | атомарно взять свою задачу: `agent_claimed_at`, при `todo` статус `in_progress` |
-| `submit_agent_result` | сдать результат: комментарий и статус `review`; только после claim этим токеном |
+| `submit_agent_result` | сдать результат: комментарий и статус `review`; только после claim этим токеном; повтор на `review` без второго комментария; после переназначения — `not_found` |
 
 Удаление задач и проектов, участники, роли, учётные записи и CRM через MCP в R1 не открыты.
 

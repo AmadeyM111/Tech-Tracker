@@ -151,6 +151,72 @@ async def test_ac6_submit_writes_comment_and_review(api_env: ApiEnv) -> None:
     assert card["status"] == "review"
 
 
+async def test_ac10_repeat_submit_at_review_does_not_duplicate_comment(api_env: ApiEnv) -> None:
+    env = api_env
+    w = await make_api_world(env)
+    raw, token_id = await _issue(env, w, "usr", "Юрмунг")
+    task_id = await mk(env, w, by="usr", assignee="usr")
+    await send(env, w.tok("usr"), "PATCH", task_url(task_id), {"agent_token_id": token_id})
+    _payload(await _call(env, raw, "claim_agent_task", {"task_id": str(task_id)}))
+    first = _payload(
+        await _call(
+            env,
+            raw,
+            "submit_agent_result",
+            {"task_id": str(task_id), "result": "Готово к проверке"},
+        )
+    )
+    second = _payload(
+        await _call(
+            env,
+            raw,
+            "submit_agent_result",
+            {"task_id": str(task_id), "result": "Повторная сдача"},
+        )
+    )
+    assert first["status"] == second["status"] == "review"
+    comments = await send(env, w.tok("usr"), "GET", f"{task_url(task_id)}/comments")
+    assert comments.status_code == 200, comments.text
+    bodies = [item["body"] for item in comments.json()["items"]]
+    assert bodies.count("Готово к проверке") == 1
+    assert "Повторная сдача" not in bodies
+
+
+async def test_ac11_submit_after_reassignment_is_not_found(api_env: ApiEnv) -> None:
+    env = api_env
+    w = await make_api_world(env)
+    raw_a, id_a = await _issue(env, w, "usr", "Агент A")
+    _raw_b, id_b = await _issue(env, w, "usr", "Агент B")
+    task_id = await mk(env, w, by="usr", assignee="usr")
+    await send(env, w.tok("usr"), "PATCH", task_url(task_id), {"agent_token_id": id_a})
+    _payload(await _call(env, raw_a, "claim_agent_task", {"task_id": str(task_id)}))
+    submitted = _payload(
+        await _call(
+            env,
+            raw_a,
+            "submit_agent_result",
+            {"task_id": str(task_id), "result": "Сдал до смены"},
+        )
+    )
+    assert submitted["status"] == "review"
+    moved = await send(env, w.tok("usr"), "PATCH", task_url(task_id), {"agent_token_id": id_b})
+    assert moved.status_code == 200, moved.text
+    after_other = await _call(
+        env, raw_a, "submit_agent_result", {"task_id": str(task_id), "result": "После смены"}
+    )
+    assert _error_code(after_other) == "not_found"
+    comments = await send(env, w.tok("usr"), "GET", f"{task_url(task_id)}/comments")
+    bodies = [item["body"] for item in comments.json()["items"]]
+    assert "Сдал до смены" in bodies
+    assert "После смены" not in bodies
+    cleared = await send(env, w.tok("usr"), "PATCH", task_url(task_id), {"agent_token_id": None})
+    assert cleared.status_code == 200, cleared.text
+    after_clear = await _call(
+        env, raw_a, "submit_agent_result", {"task_id": str(task_id), "result": "После снятия"}
+    )
+    assert _error_code(after_clear) == "not_found"
+
+
 async def test_ac7_submit_without_claim_is_422(api_env: ApiEnv) -> None:
     env = api_env
     w = await make_api_world(env)

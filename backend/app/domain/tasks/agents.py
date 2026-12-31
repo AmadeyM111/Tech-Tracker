@@ -225,8 +225,9 @@ async def submit_agent_result(
     task = await _assigned(db, actor, task_id, token_id)
     if task.agent_claimed_at is None:
         raise _invalid("Сначала возьмите задачу")
+    if task.status == TaskStatus.REVIEW.value:
+        return AgentTaskCard(id=task.id, status=TaskStatus.REVIEW)
     await comments.create_comment(db, actor, task.id, result)
-    if task.status != TaskStatus.REVIEW.value:
-        await _set_status(db, actor, task, TaskStatus.REVIEW)
+    await _set_status(db, actor, task, TaskStatus.REVIEW)
     await db.flush()
-    return AgentTaskCard(id=task.id, status=TaskStatus(task.status))
+    return AgentTaskCard(id=task.id, status=TaskStatus.REVIEW)
