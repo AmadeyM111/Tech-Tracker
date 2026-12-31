@@ -251,3 +251,33 @@ async def test_revoked_token_is_stale_on_card(api_env: ApiEnv) -> None:
     assert card["agent"]["name"] == "Юрмунг"
     assert card["agent"]["stale"] is True
     assert UUID(card["agent"]["id"]) == UUID(token_id)
+
+
+async def test_removed_member_loses_queue_and_claim(api_env: ApiEnv) -> None:
+    from tests.projects_api_support import members_url
+
+    env = api_env
+    w = await make_api_world(env)
+    raw, token_id = await _issue(env, w, "usr", "Worker")
+    task_id = await mk(env, w, by="usr", assignee="usr")
+    await send(env, w.tok("usr"), "PATCH", task_url(task_id), {"agent_token_id": token_id})
+    removed = await send(env, w.tok("ba"), "DELETE", members_url(w.project_id, w.uid("usr")))
+    assert removed.status_code in (200, 204)
+    assert not _payload(await _call(env, raw, "list_agent_tasks", {}))["items"]
+    claim = await _call(env, raw, "claim_agent_task", {"task_id": str(task_id)})
+    assert _error_code(claim) == "not_found"
+
+
+async def test_late_result_cannot_reopen_done_task(api_env: ApiEnv) -> None:
+    env = api_env
+    w = await make_api_world(env)
+    raw, token_id = await _issue(env, w, "usr", "Worker")
+    task_id = await mk(env, w, by="usr", assignee="usr")
+    await send(env, w.tok("usr"), "PATCH", task_url(task_id), {"agent_token_id": token_id})
+    args = {"task_id": str(task_id)}
+    assert _payload(await _call(env, raw, "claim_agent_task", args))["status"] == "in_progress"
+    done = await send(env, w.tok("usr"), "PATCH", task_url(task_id), {"status": "done"})
+    assert done.status_code == 200
+    late = await _call(env, raw, "submit_agent_result", {**args, "result": "late"})
+    assert late["isError"]
+    assert (await send(env, w.tok("usr"), "GET", task_url(task_id))).json()["status"] == "done"

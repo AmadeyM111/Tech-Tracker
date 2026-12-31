@@ -7,16 +7,19 @@ from datetime import datetime
 from typing import TYPE_CHECKING
 from uuid import UUID
 
-from sqlalchemy import select
+from sqlalchemy import exists, literal, or_, select
 
 from app.core.clock import utcnow
 from app.core.errors import ErrorCode, NotFound, Unprocessable
 from app.core.pagination import PageParams, paginate
-from app.domain.access.roles import Actor
+from app.domain.access.policy import TaskFacts, can_change_task_status
+from app.domain.access.roles import Actor, Role
 from app.domain.comments import service as comments
 from app.domain.events.catalog import EventAction
 from app.domain.events.writer import record_event
+from app.domain.projects.models import Project, ProjectMember
 from app.domain.tasks import positions
+from app.domain.tasks.context import load_task_context
 from app.domain.tasks.models import Task, TaskStatus
 from app.domain.tokens.models import ApiToken
 
@@ -116,7 +119,22 @@ async def list_agent_tasks(
         return [], False
     stmt = (
         select(Task)
+        .join(Project, Project.id == Task.project_id)
         .where(
+            Project.workspace_id == actor.workspace_id,
+            Project.deleted_at.is_(None),
+            or_(
+                Project.owner_id == actor.user_id,
+                exists().where(
+                    ProjectMember.project_id == Project.id,
+                    ProjectMember.user_id == actor.user_id,
+                ),
+            ),
+            or_(
+                literal(actor.role == Role.BUSINESS_ADMIN),
+                Project.owner_id == actor.user_id,
+                Task.assignee_id == actor.user_id,
+            ),
             Task.workspace_id == actor.workspace_id,
             Task.agent_token_id == token_id,
             Task.deleted_at.is_(None),
@@ -145,7 +163,11 @@ async def _lock_task(db: AsyncSession, task_id: UUID) -> Task:
 
 
 async def _assigned(db: AsyncSession, actor: Actor, task_id: UUID, token_id: UUID) -> Task:
+    ctx = await load_task_context(db, actor, task_id, lock_project="share")
     task = await _lock_task(db, task_id)
+    facts = TaskFacts(task.created_by, task.assignee_id, task.parent_id)
+    if not can_change_task_status(actor, ctx.project, facts):
+        raise NotFound("Задача не найдена")
     if task.workspace_id != actor.workspace_id or task.agent_token_id != token_id:
         raise NotFound("Задача не найдена")
     return task
@@ -197,6 +219,8 @@ async def claim_agent_task(
     if peek.parent_id is None and peek.status == TaskStatus.TODO.value:
         await positions.lock_task_columns(db, peek, TaskStatus.IN_PROGRESS)
     task = await _assigned(db, actor, task_id, token_id)
+    if task.status not in (TaskStatus.TODO.value, TaskStatus.IN_PROGRESS.value):
+        raise NotFound("Задача не найдена")
     if task.agent_claimed_at is None:
         task.agent_claimed_at = utcnow()
     if task.status == TaskStatus.TODO.value:
@@ -227,6 +251,8 @@ async def submit_agent_result(
         raise _invalid("Сначала возьмите задачу")
     if task.status == TaskStatus.REVIEW.value:
         return AgentTaskCard(id=task.id, status=TaskStatus.REVIEW)
+    if task.status != TaskStatus.IN_PROGRESS.value:
+        raise _invalid("Задача уже не в работе")
     await comments.create_comment(db, actor, task.id, result)
     await _set_status(db, actor, task, TaskStatus.REVIEW)
     await db.flush()
