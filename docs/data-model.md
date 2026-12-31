@@ -254,6 +254,8 @@
 | `priority` | text | нет | `low`, `medium`, `high` (если не передан при создании, API ставит `medium`; значения по умолчанию в БД нет); `CHECK` `ck_task_priority_valid`; миграция 0007: `base` → `medium`, `high` без изменений |
 | `due_date` | date | да | срок |
 | `assignee_id` | uuid | да | исполнитель; FK → `app_user.id`, `RESTRICT` |
+| `agent_token_id` | uuid | да | агент-исполнитель; FK → `api_token.id`, `SET NULL` (спека 041, миграция 0024) |
+| `agent_claimed_at` | timestamptz | да | когда агент взял задачу; `NULL` пока не claim; `CHECK` `ck_task_agent_claimed_fields`: claimed только при заданном токене |
 | `position` | bigint | да | позиция в колонке доски; только у задач верхнего уровня: `CHECK` `ck_task_position_top_level`: `(parent_id IS NULL) = (position IS NOT NULL)` |
 | `created_by` | uuid | нет | автор; FK → `app_user.id`, `RESTRICT` |
 | `created_at` | timestamptz | нет | момент создания |
@@ -268,6 +270,7 @@
 | `mode` | text | нет | `routine` или `research` (спека 036, CD-10); по умолчанию `routine`; `CHECK` `ck_task_task_mode_valid` |
 
 `CHECK` `ck_task_blocked_fields`: при `blocked` заполнены причина, кто и когда; иначе все три `NULL`.
+`CHECK` `ck_task_agent_claimed_fields`: `agent_claimed_at` только вместе с `agent_token_id`.
 
 ### task_dod_criterion
 
@@ -303,6 +306,7 @@
 | `ix_task_project_id_status_position_created_at` | `(project_id, status, position, created_at)` | `WHERE deleted_at IS NULL AND parent_id IS NULL` | доска проекта |
 | `ix_task_workspace_id_assignee_id_due_date` | `(workspace_id, assignee_id, due_date)` | `WHERE deleted_at IS NULL` | личный список |
 | `ix_task_project_id_created_at` | `(project_id, created_at DESC)` | `WHERE deleted_at IS NULL` | список задач проекта |
+| `ix_task_workspace_id_agent_token_id` | `(workspace_id, agent_token_id)` | `WHERE deleted_at IS NULL AND agent_token_id IS NOT NULL` | очередь агента (спека 041) |
 
 ### comment
 
@@ -681,6 +685,7 @@ Access (1 час) и refresh (90 суток, ротация) токены гра
 | `0020` | внешние сообщения MCP inbox `external_message` (спека 034); `down_revision` 0019 |
 | `0022` | ссылка-приглашение `project_invite` (спека 039); `down_revision` 0020; откат удаляет таблицу |
 | `0023` | вложения Markdown: `ck_attachment_kind_valid` добавляет `md` (спека 040); `down_revision` 0022 |
+| `0024` | агент-исполнитель: `task.agent_token_id`, `task.agent_claimed_at` (спека 041); `down_revision` 0023 |
 | `0020` | inbox MCP: таблица `external_message` (спека 034); `down_revision` `0019`; откат удаляет таблицу |
 
 Применённые миграции не правятся; любое изменение модели — новая миграция. Проверка соответствия
